@@ -1,0 +1,9 @@
+google-adk
+streamlit
+pandas
+matplotlib
+numpy
+python-dotenv
+plotly
+asyncio
+pdfplumber
