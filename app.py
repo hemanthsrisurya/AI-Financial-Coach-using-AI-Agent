@@ -90,7 +90,21 @@ class DebtReduction(BaseModel):
     recommendations: Optional[List[DebtRecommendation]] = Field(None, description="Recommendations for debt reduction")
 
 load_dotenv()
-GEMINI_API_KEY = os.getenv("GOOGLE_API_KEY")
+
+def get_google_api_key() -> Optional[str]:
+    """Read API key from Streamlit secrets first, then fallback to environment/.env."""
+    try:
+        secret_key = st.secrets["GOOGLE_API_KEY"]
+        if secret_key:
+            return str(secret_key)
+    except Exception:
+        # On local runs without secrets.toml this can raise, so fallback to env.
+        pass
+
+    env_key = os.getenv("GOOGLE_API_KEY")
+    return env_key if env_key else None
+
+GEMINI_API_KEY = get_google_api_key()
 
 CATEGORY_KEYWORDS = {
     "Housing": ["rent", "mortgage", "apartment", "lease", "hoa"],
@@ -1073,7 +1087,10 @@ def main():
     )
     
     if not GEMINI_API_KEY:
-        st.error("🔑 GOOGLE_API_KEY not found in environment variables. Please add it to your .env file.")
+        st.error(
+            "GOOGLE_API_KEY is missing. Add it in Streamlit Cloud Secrets or set it locally in "
+            ".streamlit/secrets.toml or .env."
+        )
         return
     
     # Main content
